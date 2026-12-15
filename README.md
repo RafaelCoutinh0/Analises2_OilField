@@ -758,8 +758,6 @@ Na análise complementar do modelo discreto, o conjunto das cinco entradas apres
 
 O filtro de Kalman estima três vazões sem medi-las diretamente, a partir de cinco pressões hipotéticas. O ensaio considera uma diferença hipotética entre a dinâmica da planta e a do filtro; uma única realização executada no MATLAB não substitui uma avaliação estatística nem a validação em campo. No projeto por alocação de polos, as malhas do regulador e do controlador com ação integral apresentaram polos discretos de módulo inferior à unidade. O ensaio integral mostrou rastreamento das saídas medidas no cenário avaliado, com a ressalva de que a rejeição de um viés de medição não é equivalente à eliminação do erro da saída física.
 
-**Limites do estudo:** a estabilidade é local; a estimação e o controle foram avaliados em simulação linear, com sensores, ruídos e parâmetros de projeto hipotéticos; não foram incluídas restrições de atuadores nem validação experimental. Os resultados numéricos identificados como MATLAB foram transcritos da saída de terminal fornecida e conferidos, quando disponíveis, com os arquivos de resultados; as figuras das etapas anteriores foram fornecidas em MATLAB, exceto as Figuras 11, 11a e 11b, identificadas como prévias independentes em Python até a execução da etapa 7. O aviso de abertura fora da faixa física limita a interpretação do controlador.
-
 ## 12. Arquivos, compilação e referência
 
 ### 12.1. Estrutura esperada do repositório
@@ -809,38 +807,6 @@ Extraia o ZIP preservando a estrutura e abra a pasta `matlab code` como pasta at
 ```matlab
 executar_tudo
 ```
-
-As três etapas novas podem ser executadas separadamente, desde que `outputs/modelo_linear.mat` e `outputs/discretizacao.mat` estejam disponíveis e sejam compatíveis:
-
-```matlab
-etapa_6_controlabilidade
-etapa_7_FiltroKalman
-etapa_8_projetodocontrolador
-```
-
-Para recalcular a matriz linear e a discretização no seu ambiente, execute antes `etapa_2_linearizacao` e `etapa_5_discretizacao`. O arquivo `discretizacao.mat` incluído é o resultado MATLAB fornecido para esta execução; a etapa 5 o substitui ao ser executada novamente. Se a matriz linear for alterada, execute novamente a etapa 5 antes das etapas 6 a 8. Os scripts salvam as simulações em `outputs/` e as figuras em `figures/`. Nas etapas 5 a 8, quando a exportação é bem-sucedida e a pasta de destino existe, os PNGs usados no README também são copiados para `Latex/figuras/`.
-
-As Figuras 8, 8a, 9, 10, 12 e 13 são os gráficos MATLAB fornecidos. As Figuras 11, 11a e 11b são inicialmente prévias independentes em Python, identificadas nas imagens; a etapa 7 as substitui pelos gráficos MATLAB ao ser executada. Os valores deste README não são atualizados automaticamente: confira-os sempre que executar novamente, em particular para o filtro estocástico e para a alocação de polos.
-
-Os arquivos de resultados fornecidos permitiram conferir numericamente os valores de discretização, estimação e controle. Para atualizar a Figura 6 no README após uma nova execução, execute `etapa_3_estabilidade` e copie manualmente o PNG gerado de `figures/estabilidade/mapa_de_fase.png` para `../Latex/figuras/estabilidade.png`; a etapa 3 não faz essa cópia automaticamente. O PDF e a fonte LaTeX existentes foram preservados e não estão sincronizados com as seções e os resultados recentes deste README.
-
-### 12.3. Compilação do relatório
-
-Para gerar o PDF a partir de `main.tex`, utilize uma distribuição LaTeX com os pacotes necessários declarados no preâmbulo.
-
-No **Overleaf**, importe o conteúdo da pasta `Latex/` para um projeto e compile `main.tex` com pdfLaTeX.
-
-Localmente, a partir da raiz do repositório:
-
-```bash
-cd Latex
-pdflatex main.tex
-pdflatex main.tex
-```
-
-O resultado da compilação será `main.pdf`. O arquivo `relatorio.pdf` é a versão compilada já incluída no projeto.
-
-> **Observação:** a pasta `Latex/` contém o relatório acadêmico e seus recursos gráficos. As simulações que produziram os resultados foram desenvolvidas em MATLAB; os arquivos LaTeX não substituem os arquivos do modelo e das simulações.
 
 ### 12.4. Referências
 
