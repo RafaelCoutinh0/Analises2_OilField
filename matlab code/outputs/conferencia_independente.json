@@ -1,0 +1,87 @@
+{
+  "origem": "Previa independente Python/SciPy; nao e execucao MATLAB",
+  "Ts_controle_s": 0.1,
+  "h_euler_s": 9.842519685039371e-05,
+  "subpassos": 1016,
+  "limite_estabilidade_euler_s": 0.009845942444188321,
+  "erro_fast_absoluto_m3h": 0.007038360103221786,
+  "erro_fast_percentual_pico": 0.37325334123392184,
+  "erro_max_amostras_unidades_mistas": 1.3627174083374882e-05,
+  "posto_controlabilidade": 8,
+  "postos_individuais": [
+    7,
+    7,
+    8,
+    7,
+    8
+  ],
+  "singular_min_controlabilidade": 0.00333538761473952,
+  "posto_observabilidade": 8,
+  "singular_min_observabilidade": 0.024161233152077966,
+  "horizonte_passos": 40,
+  "horizonte_s": 4.0,
+  "erro_terminal_controlabilidade": 1.2078459888882073e-15,
+  "picos_entrada_controlabilidade": [
+    1.8309270802783746,
+    0.39834834375317474,
+    0.00430345620282511,
+    0.44189127518694593,
+    0.004587732529966102
+  ],
+  "T_referencia_hipotese_ruido_s": 0.5,
+  "Qc_diag": [
+    0.0002,
+    0.0008,
+    0.0002,
+    0.0002,
+    0.0008,
+    0.0002,
+    0.0002,
+    0.0008
+  ],
+  "Qd_diag": [
+    1.995884506849433e-05,
+    6.353356406675366e-05,
+    1.9878465707924154e-05,
+    1.9305694524895446e-05,
+    6.596130393533027e-06,
+    1.9853620683191737e-05,
+    1.9282853361843872e-05,
+    8.073231229924889e-06
+  ],
+  "R_diag": [
+    0.0025000000000000005,
+    0.010000000000000002,
+    0.010000000000000002,
+    0.010000000000000002
+  ],
+  "subintervalos_Qd": 11,
+  "RMSE_kalman_50_a_200s": [
+    0.02982204549932836,
+    0.027041755370356964,
+    0.12908160994922438,
+    0.18037914737321895,
+    0.10422356969744206,
+    0.084230471851944,
+    0.0764664869758463,
+    0.009265342698403197
+  ],
+  "raio_regulador": 0.9801986733067548,
+  "raio_integral": 0.9880717128619322,
+  "posto_aumentado": 10,
+  "desvio_final_regulador": [
+    0.004674372784758656,
+    0.055240865529893074
+  ],
+  "erro_final_saida_medida": [
+    -2.6463109481511538e-11,
+    6.698752663680807e-12
+  ],
+  "picos_entrada_integral": [
+    5.034658836634787,
+    4.352836576279508,
+    0.1649643330215886,
+    8.349027618089844,
+    0.1354310558730292
+  ]
+}

@@ -187,7 +187,7 @@ f0 = mdl.u0(idx_entrada);
 
 %% Aplicação dos degraus
 
-% Perturbação pequena: 52 Hz
+% Perturbação pequena: 55 Hz
 Uc(idx_entrada,tc >= 20 & tc < 70) = 55;
 
 % Perturbação grande: 65 Hz
@@ -268,7 +268,7 @@ fprintf('========================================\n');
 fprintf('Erro máximo global: %.6f bar\n', ...
     max(erro_dp));
 
-fprintf('Erro máximo no intervalo de 52 Hz: %.6f bar\n', ...
+fprintf('Erro máximo no intervalo de 55 Hz: %.6f bar\n', ...
     max(erro_dp(idx_local)));
 
 fprintf('Erro máximo no intervalo de 65 Hz: %.6f bar\n', ...

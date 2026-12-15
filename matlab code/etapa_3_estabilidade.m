@@ -57,9 +57,9 @@ for g = 1:3
     plot3(dX0(idx(1),:),dX0(idx(2),:),dX0(idx(3),:), ...
         'k.','MarkerSize',10);
     plot3(0,0,0,'ro','MarkerFaceColor','r','MarkerSize',7);
-    xlabel(sprintf('\Delta%s / %s',n.x_labels{idx(1)},n.x_units{idx(1)}));
-    ylabel(sprintf('\Delta%s / %s',n.x_labels{idx(2)},n.x_units{idx(2)}));
-    zlabel(sprintf('\Delta%s / %s',n.x_labels{idx(3)},n.x_units{idx(3)}));
+    xlabel(sprintf('\\Delta%s / %s',n.x_labels{idx(1)},n.x_units{idx(1)}));
+    ylabel(sprintf('\\Delta%s / %s',n.x_labels{idx(2)},n.x_units{idx(2)}));
+    zlabel(sprintf('\\Delta%s / %s',n.x_labels{idx(3)},n.x_units{idx(3)}));
     title(titulos{g});grid on;view(42,25);
 end
 salvar_figura(fig,fullfile(raiz,'figures','estabilidade','mapa_de_fase.png'));
