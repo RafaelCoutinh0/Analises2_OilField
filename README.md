@@ -408,7 +408,7 @@ Para esta comparação foi adotado **$`T_s=0{,}1`$ s** como exemplo configuráve
 A estabilidade de Euler impõe, para os polos estáveis analisados,
 
 ```math
-h<h_{\max}=\min_i\frac{-2\mathrm{Re}(\lambda_i)}{|\lambda_i|^2}.
+h\lt h_{\max}=\min_i\frac{-2\mathrm{Re}(\lambda_i)}{|\lambda_i|^2}.
 ```
 
 Para o modelo fornecido, obtém-se $`h_{\max}\approx 0{,}009846`$ s. Como estabilidade não garante precisão, o exemplo adota também $`h\leq0{,}02/\max_i|\lambda_i|`$. O valor efetivo é escolhido para que $`T_s/h`$ seja inteiro:
@@ -600,6 +600,8 @@ O período de amostragem é **0,1 s**, com duração de **500 s**. Os estados da
 
 Para as cinco pressões também é calculado o RMSE da **medição**, comparando a pressão simulada com o valor medido com ruído. Assim, o RMSE da estimativa e o RMSE da medição são distintos. As três vazões não são medidas, portanto não têm RMSE de medição. O estado simulado é conhecido apenas para avaliar este ensaio; não está disponível ao filtro na operação real.
 
+> **Figuras pendentes:** os gráficos das Figuras 11, 11a e 11b são prévias independentes em Python, não as figuras da execução MATLAB cujos resultados aparecem na tabela. As prévias podem apresentar valores diferentes. O ZIP de figuras recebido não continha os três PNGs desta etapa; execute novamente o script para gerar e copiar as figuras MATLAB antes de compará-las com a tabela.
+
 <p align="center"><img src="Latex/figuras/kalman_vazoes.png" alt="Vazões simuladas e estimadas pelo filtro" width="840"></p>
 <p align="center"><sub><strong>Figura 11.</strong> Vazões simuladas e estimadas. A imagem incluída inicialmente é uma prévia Python; a etapa 7 a substitui pelo gráfico MATLAB.</sub></p>
 
@@ -609,15 +611,22 @@ Para as cinco pressões também é calculado o RMSE da **medição**, comparando
 <p align="center"><img src="Latex/figuras/kalman_erros.png" alt="Erros de estimação e medição" width="840"></p>
 <p align="center"><sub><strong>Figura 11b.</strong> Erro de estimação (simulado menos estimado) e, para as pressões, erro de medição (simulado menos medido). Prévia Python substituída na execução MATLAB.</sub></p>
 
-Na execução MATLAB informada, os resultados das vazões para a janela de 50 a 500 s foram:
+Na execução MATLAB fornecida, obtiveram-se os RMSEs a seguir na janela de **50 a 500 s**. O erro de estimação compara o estado simulado com a estimativa interna do filtro; o erro de medição compara a pressão simulada com a leitura ruidosa.
 
-| Estado não medido | RMSE de estimação (m³/h) |
-| --- | ---: |
-| Vazão de transporte | 0,0181648 |
-| Vazão média do poço 1 | 0,0453013 |
-| Vazão média do poço 2 | 0,00589189 |
+| Estado | Situação | RMSE de estimação | RMSE de medição | Unidade |
+|:--|:--|--:|--:|:--|
+| Pressão do manifold (`P_man`) | Medida | 0,0187852 | 0,0050301 | bar |
+| Vazão de transporte (`q_tr`) | Não medida | 0,0181648 | — | m³/h |
+| Pressão de fundo do poço 1 (`P_fbhp_1`) | Medida | 0,0501627 | 0,00504719 | bar |
+| Pressão na choke do poço 1 (`P_choke_1`) | Medida | 0,0760641 | 0,00499056 | bar |
+| Vazão média do poço 1 (`q_mean_1`) | Não medida | 0,0453013 | — | m³/h |
+| Pressão de fundo do poço 2 (`P_fbhp_2`) | Medida | 0,00512847 | 0,0049988 | bar |
+| Pressão na choke do poço 2 (`P_choke_2`) | Medida | 0,0198077 | 0,00501741 | bar |
+| Vazão média do poço 2 (`q_mean_2`) | Não medida | 0,00589189 | — | m³/h |
 
-Esses números foram transcritos do terminal MATLAB fornecido, não das imagens de prévia. O terminal fornecido não incluiu os RMSE das cinco pressões; **esses valores não foram presumidos**. Ao executar `etapa_7_FiltroKalman`, o MATLAB imprime os RMSE de estimação dos oito estados e os RMSE de medição das cinco pressões, grava a tabela em `outputs/kalman_rmse.csv` e os dados em `outputs/filtro_kalman.mat`. As Figuras 11, 11a e 11b são atualizadas pelo próprio script. Os títulos dos gráficos apresentam o RMSE de estimação; as métricas usam todas as amostras, embora o desenho utilize uma seleção para clareza.
+Valores transcritos da saída MATLAB fornecida; o símbolo — indica que não há medição de vazão. Para todas as cinco pressões, nesta realização e nesta janela, o RMSE da estimativa interna foi maior que o da própria medição. Portanto, o ensaio **não mostra melhoria de precisão nas pressões medidas**; isso não determina, por si só, a precisão das vazões nem o desempenho em outros cenários. Os ruídos e o descasamento de modelo são hipotéticos.
+
+Ao executar `etapa_7_FiltroKalman`, o MATLAB imprime os RMSEs de estimação dos oito estados e os RMSEs de medição das cinco pressões, grava a tabela em `outputs/kalman_rmse.csv` e os dados em `outputs/filtro_kalman.mat`. As Figuras 11, 11a e 11b são atualizadas pelo próprio script quando a exportação e a cópia são bem-sucedidas. Os títulos dos gráficos apresentam o RMSE de estimação; as métricas usam todas as amostras da janela, embora o desenho utilize uma seleção para clareza. Esses arquivos de resultados não foram fornecidos com a saída de terminal e não foram fabricados neste pacote.
 
 O filtro possui oito estimativas internas, mas não recebe medições de vazão; valores de pressão estimados são mostrados apenas para diagnóstico. As medições, os ruídos e o descasamento do modelo são hipotéticos. Uma única realização não é validação estatística nem de campo; o período de 0,1 s também não resolve o modo mais rápido nas medições, como discutido na Seção 7.
 
@@ -747,7 +756,7 @@ A linearização em torno do ponto estacionário apresentou representatividade s
 
 Na análise complementar do modelo discreto, o conjunto das cinco entradas apresentou posto numérico completo na matriz de controlabilidade. Uma sequência calculada por pseudoinversa conduziu os estados ao alvo escolhido no horizonte considerado. Para o conjunto hipotético de quatro medições da Seção 8, a matriz de observabilidade também apresentou posto completo; a Seção 9 utiliza outro conjunto, composto apenas por pressões. Esses resultados dizem respeito ao modelo e ao ponto de operação estudados e dependem da precisão numérica e das escalas adotadas.
 
-O filtro de Kalman estima três vazões sem medi-las diretamente, a partir de cinco pressões hipotéticas. O ensaio considera uma diferença hipotética entre a dinâmica da planta e a do filtro; uma única simulação não substitui a execução MATLAB nem a validação em campo. No projeto por alocação de polos, as malhas do regulador e do controlador com ação integral apresentaram polos discretos de módulo inferior à unidade. O ensaio integral mostrou rastreamento das saídas medidas no cenário avaliado, com a ressalva de que a rejeição de um viés de medição não é equivalente à eliminação do erro da saída física.
+O filtro de Kalman estima três vazões sem medi-las diretamente, a partir de cinco pressões hipotéticas. O ensaio considera uma diferença hipotética entre a dinâmica da planta e a do filtro; uma única realização executada no MATLAB não substitui uma avaliação estatística nem a validação em campo. No projeto por alocação de polos, as malhas do regulador e do controlador com ação integral apresentaram polos discretos de módulo inferior à unidade. O ensaio integral mostrou rastreamento das saídas medidas no cenário avaliado, com a ressalva de que a rejeição de um viés de medição não é equivalente à eliminação do erro da saída física.
 
 **Limites do estudo:** a estabilidade é local; a estimação e o controle foram avaliados em simulação linear, com sensores, ruídos e parâmetros de projeto hipotéticos; não foram incluídas restrições de atuadores nem validação experimental. Os resultados numéricos identificados como MATLAB foram transcritos da saída de terminal fornecida e conferidos, quando disponíveis, com os arquivos de resultados; as figuras das etapas anteriores foram fornecidas em MATLAB, exceto as Figuras 11, 11a e 11b, identificadas como prévias independentes em Python até a execução da etapa 7. O aviso de abertura fora da faixa física limita a interpretação do controlador.
 
@@ -813,7 +822,7 @@ Para recalcular a matriz linear e a discretização no seu ambiente, execute ant
 
 As Figuras 8, 8a, 9, 10, 12 e 13 são os gráficos MATLAB fornecidos. As Figuras 11, 11a e 11b são inicialmente prévias independentes em Python, identificadas nas imagens; a etapa 7 as substitui pelos gráficos MATLAB ao ser executada. Os valores deste README não são atualizados automaticamente: confira-os sempre que executar novamente, em particular para o filtro estocástico e para a alocação de polos.
 
-Os arquivos de resultados fornecidos permitiram conferir numericamente os valores de discretização, estimação e controle. O mapa de fase fornecido foi gerado antes da correção dos avisos de formatação dos rótulos. Para atualizar a Figura 6 no README, execute `etapa_3_estabilidade` e copie manualmente o PNG gerado de `figures/estabilidade/mapa_de_fase.png` para `../Latex/figuras/estabilidade.png`; a etapa 3 não faz essa cópia automaticamente. O PDF e a fonte LaTeX existentes foram preservados e não estão sincronizados com as seções e os resultados recentes deste README.
+Os arquivos de resultados fornecidos permitiram conferir numericamente os valores de discretização, estimação e controle. Para atualizar a Figura 6 no README após uma nova execução, execute `etapa_3_estabilidade` e copie manualmente o PNG gerado de `figures/estabilidade/mapa_de_fase.png` para `../Latex/figuras/estabilidade.png`; a etapa 3 não faz essa cópia automaticamente. O PDF e a fonte LaTeX existentes foram preservados e não estão sincronizados com as seções e os resultados recentes deste README.
 
 ### 12.3. Compilação do relatório
 
