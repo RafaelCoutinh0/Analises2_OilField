@@ -29,7 +29,7 @@ As simulações permitiram caracterizar a interação hidráulica entre os poço
 6. [Formas canônicas](#6-formas-canônicas)
 7. [Discretização do modelo linearizado](#7-discretização-do-modelo-linearizado)
 8. [Controlabilidade e observabilidade](#8-controlabilidade-e-observabilidade)
-9. [Estimação de estados por filtro de Kalman](#9-estimação-de-estados-por-filtro-de-kalman)
+9. [Estimação de vazões por filtro de Kalman](#9-estimação-de-vazões-por-filtro-de-kalman)
 10. [Projeto de controlador por realimentação de estados](#10-projeto-de-controlador-por-realimentação-de-estados)
 11. [Considerações finais](#11-considerações-finais)
 12. [Arquivos, compilação e referência](#12-arquivos-compilação-e-referência)
@@ -546,127 +546,70 @@ Para esse conjunto hipotético de quatro medições, a verificação da matriz f
 
 ---
 
-## 9. Estimação de estados por filtro de Kalman
+## 9. Estimação de vazões por filtro de Kalman
 
-Após a análise de observabilidade, foi investigada a estimação dos estados em presença de ruídos. Para isso, utilizou-se um filtro de Kalman discreto, que combina a previsão do modelo com as medições disponíveis (KALMAN, 1960). O objetivo do ensaio é verificar a reconstrução dos oito desvios de estado quando apenas as quatro grandezas selecionadas na Seção 8.3 são medidas.
+A vazão de transporte e as vazões médias dos poços são estimadas sem medições diretas de vazão. Trata-se de um **cenário hipotético**: a disponibilidade, a localização, a precisão e a taxa de aquisição de cada sensor devem ser confirmadas na instalação. Medidores de vazão existem em aplicações offshore; sua disponibilidade depende da arquitetura e dos custos de cada campo. O modelo é linearizado no ponto de operação e as entradas são consideradas conhecidas. Não foi realizada validação com dados reais.
 
-### 9.1. Modelo estocástico e hipóteses
+### 9.1. Instrumentação e observabilidade
 
-A planta simulada e o sistema de medição foram escritos como
+Supõem-se medições de cinco pressões: $`P_{man}`$, $`P_{fbhp,1}`$, $`P_{choke,1}`$, $`P_{fbhp,2}`$ e $`P_{choke,2}`$. As três vazões $`q_{tr}`$, $`q_{mean,1}`$ e $`q_{mean,2}`$ não entram no vetor de medição. Essas grandezas existem no simulador como referência para calcular erros; **não são disponibilizadas ao filtro**. Pressões de fundo e de choke podem não estar disponíveis na instalação real. A configuração deve ser reavaliada para os sensores efetivos.
 
-$$
-\hat{\mathbf{x}}[k+1]=\mathbf{A}_d\hat{\mathbf{x}}[k]
-+\mathbf{B}_d\hat{\mathbf{u}}[k]+\mathbf{w}[k],
-$$
+A Seção 8.3 utiliza outro conjunto hipotético de sensores, para uma análise separada; os resultados de posto daquela seção não são transferidos a este ensaio. Para as cinco pressões, o cálculo independente com as matrizes salvas e $`T_s=0{,}1`$ s forneceu posto numérico 8/8 e menor valor singular aproximadamente 0,001790 (matriz sem normalização; condicionamento ≈ 1611). O posto completo não assegura estimativas precisas: escalas, ruído e condicionamento importam. O período ilustrativo não resolve o modo mais rápido, conforme a Seção 7.
 
-$$
-\mathbf{y}_m[k]=\mathbf{C}_m\hat{\mathbf{x}}[k]
-+\mathbf{v}[k],
-$$
+### 9.2. Modelo e filtro
 
-em que $`\mathbf{w}`$ e $`\mathbf{v}`$ representam, respectivamente, os ruídos de processo e de medição. As matrizes de covariância discretas são denotadas por $`\mathbf{Q}_d`$ e $`\mathbf{R}`$. Nesta seção, o chapéu mantém o significado de **desvio em relação ao ponto estacionário**; a estimativa produzida pelo filtro é indicada por $`\tilde{\mathbf{x}}`$.
-
-Os ruídos discretos de processo são gaussianos independentes entre amostras, com covariância $`\mathbf{Q}_d`$. Para recalculá-la no período da etapa 5, considerou-se uma intensidade contínua hipotética $`\mathbf{Q}_c`$:
+Em desvios em relação ao ponto de operação, a planta hipotética e a medição são
 
 $$
-\mathbf{Q}_d=\int_0^{T_s} e^{\mathbf{A}\tau}\,\mathbf{Q}_c\,
-e^{\mathbf{A}^{T}\tau}\,d\tau,
-\qquad
-\mathbf{Q}_c=\frac{\mathbf{Q}_{\mathrm{ref}}}{T_{\mathrm{ref}}}.
+\Delta x_{k+1}=A_d\Delta x_k+B_{planta}\Delta u_k+w_k,\qquad y_k=C_m\Delta x_k+v_k.
 $$
 
-Para definir essa intensidade de forma reproduzível, utilizaram-se **$`T_{\mathrm{ref}}=0{,}5`$ s apenas como referência dos parâmetros anteriores** e
+A matriz $`C_m`$ seleciona somente os cinco estados de pressão; neste modelo, $`D_m=0`$. O filtro usa sempre $`B_d`$ nominal. As covariâncias hipotéticas do processo e da medição são $`Q`$ e $`R=0{,}005^2 I_5`$, respectivamente, com desvios de pressão em bar. A matriz $`Q`$ é obtida por discretização da intensidade contínua hipotética, com $`Q_c=\mathrm{diag}(\sigma_{ref}^2)/0{,}5`$ e vetor $`\sigma_{ref}=[0{,}001,\ 0{,}002,\ 0{,}001,\ 0{,}001,\ 0{,}002,\ 0{,}001,\ 0{,}001,\ 0{,}002]^T`$, nas unidades de cada estado. Em relação ao ensaio anterior, os desvios-padrão de processo e medição foram divididos por 10; as covariâncias, por 100. O ruído é hipotético, não identificado em dados de campo.
 
 $$
-\mathbf{Q}_{\mathrm{ref}}=\mathrm{diag}\left(
-0{,}01^2,\,0{,}02^2,\,0{,}01^2,\,0{,}01^2,\,
-0{,}02^2,\,0{,}01^2,\,0{,}01^2,\,0{,}02^2\right).
-$$
-
-A integral é calculada pela exponencial de uma matriz aumentada em subintervalos, para evitar dificuldades numéricas com polos rápidos. Assim, $`\mathbf{Q}_d`$ depende de $`\mathbf{A}`$ e de $`T_s`$ e não é, em geral, diagonal. A divisão por $`T_{\mathrm{ref}}`$ é uma hipótese didática, não uma intensidade física identificada, e não garante reproduzir exatamente a covariância discreta anterior em 0,5 s.
-
-Para as medições, conservou-se a hipótese de desvios-padrão por amostra de 0,05 bar para $`p_{\mathrm{man}}`$ e 0,10 m³/h para cada vazão medida:
-
-$$
-\mathbf{R}=\mathrm{diag}\left(0{,}05^2,\,0{,}10^2,\,0{,}10^2,\,0{,}10^2\right).
-$$
-
-Esses ruídos são assumidos independentes entre amostras. Manter $`\mathbf{R}`$ por amostra ao aumentar a frequência de medição implica mais informação por segundo; não se assume equivalência com um sensor real de largura de banda e correlação desconhecidas.
-
-Para não multiplicar o modelo do observador por 1,01 a cada amostra mais curta, conservou-se a taxa contínua equivalente ao exemplo anterior:
-
-$$
-\mathbf{A}_o=e^{\beta T_s}\mathbf{A}_d,\qquad
-\beta=\frac{\ln(1{,}01)}{T_{\mathrm{ref}}}.
-$$
-
-As covariâncias e o descasamento são hipóteses didáticas, não resultados de identificação ou medição em campo. A simulação utiliza a mesma $`\mathbf{Q}_d`$ para gerar o ruído de processo e para a predição da covariância do filtro.
-
-### 9.2. Predição e atualização
-
-Em cada amostra, o filtro inicialmente prevê o estado e a covariância do erro a partir da estimativa anterior:
-
-$$
-\tilde{\mathbf{x}}_{k|k-1}=\mathbf{A}_o\tilde{\mathbf{x}}_{k-1|k-1}
-+\mathbf{B}_d\hat{\mathbf{u}}[k-1],
+\hat{x}_{k|k-1}=A_d\hat{x}_{k-1|k-1}+B_d\Delta u_{k-1},\qquad P^-_k=A_dP_{k-1}A_d^T+Q_f,
 $$
 
 $$
-\mathbf{P}_{k|k-1}=\mathbf{A}_o\mathbf{P}_{k-1|k-1}\mathbf{A}_o^T+\mathbf{Q}_d.
+K_k=P^-_k C_m^T(C_mP^-_kC_m^T+R)^{-1},\qquad
+\hat{x}_{k|k}=\hat{x}_{k|k-1}+K_k(y_k-C_m\hat{x}_{k|k-1}).
 $$
 
-Em seguida, o ganho de Kalman e a estimativa corrigida são obtidos por
+A covariância é atualizada pela forma de Joseph. Foram comparados $`Q_f=0{,}1Q`$, $`Q_f=Q`$ e $`Q_f=10Q`$, mantendo a planta, as medições e $`R`$ idênticas dentro de cada realização. Uma previsão sem correção por medições serve de referência, mas utiliza o mesmo estado inicial e modelo nominal do filtro. O caso $`Q_f=Q`$ é coerente com a covariância usada para gerar o ruído no cenário nominal; não implica ajuste ótimo para a instalação.
+
+### 9.3. Experimento e métricas
+
+São avaliados dois cenários: (i) planta e filtro nominais; e (ii) planta com **+10% nas colunas de ganho de entrada das duas BCS**, mantendo o filtro nominal. O segundo é um teste de sensibilidade hipotético, não um desvio medido em campo. A frequência da BCS 1 recebe degrau de +2 Hz aos 30 s; a da BCS 2, −1 Hz aos 80 s; e a da bomba booster, +1 Hz aos 120 s. Não são aplicadas saturações. Os estados iniciais em desvio são 0,2 para a planta e −0,2 para as estimativas, nas respectivas unidades. Adotam-se 20 realizações pareadas, com sementes de 1001 a 1020. Para cada semente, cenários e filtros compartilham entradas e as mesmas sequências de ruído; o cenário descasado usa a mesma matriz de transição e de covariância de ruído do nominal, alterando apenas as duas colunas de entrada.
+
+O erro é $`e_{i,r,k}=x_{i,r,k}-\hat{x}_{i,r,k}`$. O RMSE agregado por vazão, entre 50 e 500 s, é calculado a partir de todas as amostras e realizações, sem misturar variáveis ou unidades:
 
 $$
-\mathbf{K}_k=\mathbf{P}_{k|k-1}\mathbf{C}_m^T
-\left(\mathbf{C}_m\mathbf{P}_{k|k-1}\mathbf{C}_m^T+\mathbf{R}\right)^{-1},
+RMSE_i=\sqrt{\frac{1}{N_r N_t}\sum_{r=1}^{N_r}\sum_{k\in J} e_{i,r,k}^2}.
 $$
 
-$$
-\tilde{\mathbf{x}}_{k|k}=\tilde{\mathbf{x}}_{k|k-1}
-+\mathbf{K}_k\left(\mathbf{y}_m[k]-\mathbf{C}_m\tilde{\mathbf{x}}_{k|k-1}\right).
-$$
+O código também registra, para cada vazão, o maior erro absoluto entre as realizações na mesma janela. O erro é conhecido somente porque se trata de simulação; em operação seriam necessários dados independentes para avaliá-lo.
 
-A diferença entre a medição e a saída prevista é a **inovação**. A covariância corrigida é calculada pela forma de Joseph:
+### 9.4. Resultados preliminares e interpretação
 
-$$
-\mathbf{P}_{k|k}=\left(\mathbf{I}-\mathbf{K}_k\mathbf{C}_m\right)
-\mathbf{P}_{k|k-1}\left(\mathbf{I}-\mathbf{K}_k\mathbf{C}_m\right)^T
-+\mathbf{K}_k\mathbf{R}\mathbf{K}_k^T.
-$$
+A tabela apresenta uma **conferência independente em Python**, com 20 realizações e os parâmetros de ruído reduzidos. A janela de avaliação vai de 50 a 500 s. Os valores são RMSE em m³/h. Como o gerador de números aleatórios e a ordem das amostras diferem dos do MATLAB, os valores podem ser diferentes e **não representam uma execução MATLAB**.
 
-Essa forma é equivalente à atualização usual em aritmética exata e contribui para preservar a simetria da covariância no cálculo numérico. O termo de alimentação direta é nulo no modelo considerado.
+| Cenário | Estimador | RMSE q_tr | RMSE q_mean_1 | RMSE q_mean_2 |
+| --- | --- | ---: | ---: | ---: |
+| Nominal | Sem correção | 0.03829 | 0.00658 | 0.00802 |
+| Nominal | Q × 0,1 | 0.00190 | 0.00082 | 0.00086 |
+| Nominal | Q × 1 | 0.00161 | 0.00065 | 0.00071 |
+| Nominal | Q × 10 | 0.00174 | 0.00091 | 0.00100 |
+| Ganho das BCS +10% | Sem correção | 0.08726 | 0.16509 | 0.11164 |
+| Ganho das BCS +10% | Q × 0,1 | 0.02539 | 0.24586 | 0.11440 |
+| Ganho das BCS +10% | Q × 1 | 0.00794 | 0.31640 | 0.15882 |
+| Ganho das BCS +10% | Q × 10 | 0.00212 | 0.35994 | 0.18387 |
 
-### 9.3. Resultados da estimação
+Os resultados dependem das covariâncias hipotéticas e do erro de ganho adotado; ruídos menores não eliminam necessariamente erro sistemático devido ao descasamento do modelo. Posto completo de observabilidade não garante precisão nem viabilidade de sensores em campo.
 
-A simulação teve duração aproximada de **200 s**, com amostragem de 0,1 s. O degrau de 30 s é aplicado na primeira amostra em ou após esse instante; as figuras são decimadas apenas para exibição. O desvio inicial da planta simulada foi definido como 0,2 em cada componente, enquanto a estimativa inicial foi −0,2 nas mesmas unidades. Aos **30 s**, foi aplicado um degrau de **+2 Hz** na frequência da BCS do primeiro poço. A Figura 11 compara os estados simulados com as estimativas; os pontos indicam as medições ruidosas apenas nos quatro painéis correspondentes às saídas medidas.
+<p align="center"><img src="Latex/figuras/kalman_vazoes.png" alt="Vazões estimadas e erros" width="840"></p>
+<p align="center"><sub><strong>Figura 11.</strong> Vazões e erros para 500 s na primeira realização, com Q nominal. No ZIP inicial, a imagem é uma prévia independente em Python; após a execução da etapa 7, ela corresponde ao resultado MATLAB.</sub></p>
 
-<p align="center">
-  <img src="Latex/figuras/filtro_kalman_estados.png" alt="Comparação entre os oito estados simulados e estimados pelo filtro de Kalman" width="840">
-</p>
-<p align="center"><sub><strong>Figura 11.</strong> Estados simulados, estimativas do filtro de Kalman e medições ruidosas disponíveis. Fonte: simulação estocástica em MATLAB fornecida.</sub></p>
-
-Para quantificar as diferenças em relação à trajetória simulada, calculou-se a raiz do erro quadrático médio (RMSE) na janela de **50 a 200 s**:
-
-$$
-\mathrm{RMSE}_i=\sqrt{\frac{1}{M}\sum_{k\in\mathcal{J}}
-\left(\hat{x}_i[k]-\tilde{x}_{i,k|k}\right)^2},
-$$
-
-em que $`\mathcal{J}`$ contém as $`M`$ amostras da janela considerada. Os valores abaixo foram transcritos da execução MATLAB informada e conferidos com as trajetórias salvas. A Figura 11 foi gerada pelo mesmo ensaio fornecido:
-
-| Estado | Medição direta no ensaio | RMSE | Unidade |
-|:--|:--:|--:|:--:|
-| $`p_{\mathrm{man}}`$ | Sim | 0,0265411 | bar |
-| $`q_{\mathrm{tr}}`$ | Sim | 0,0245549 | m³/h |
-| $`p_{\mathrm{FBHP},1}`$ | Não | 0,141859 | bar |
-| $`p_{c,1}`$ | Não | 0,172802 | bar |
-| $`\bar q_1`$ | Sim | 0,109186 | m³/h |
-| $`p_{\mathrm{FBHP},2}`$ | Não | 0,0640845 | bar |
-| $`p_{c,2}`$ | Não | 0,0665775 | bar |
-| $`\bar q_2`$ | Sim | 0,00986451 | m³/h |
-
-Os resultados mostram que o erro varia entre os estados e que a disponibilidade de uma medição direta não elimina o efeito do ruído ou do descasamento de modelo. A comparação entre estados deve considerar suas unidades, a presença ou ausência de medição e as covariâncias adotadas. Como se trata de uma única simulação e de variáveis com escalas distintas, esses resultados não estabelecem um desempenho estatístico geral. Os resultados podem variar conforme o gerador aleatório, a versão e a implementação; uma nova execução pode produzir uma realização diferente.
+Ao executar `etapa_7_FiltroKalman`, o MATLAB salva a figura da primeira realização em `figures/filtro_kalman/kalman_vazoes.png` e a copia para `Latex/figuras/kalman_vazoes.png`. As métricas agregadas são gravadas em `outputs/kalman_metricas.csv` e os dados em `outputs/filtro_kalman.mat`. Os valores da tabela não são atualizados automaticamente; devem ser conferidos com o CSV. O estimador não foi conectado ao controlador da Seção 10.
 
 ---
 
@@ -708,36 +651,27 @@ No arquivo de resultados MATLAB fornecido, ao final da simulação de **300 s**,
 
 ### 10.2. Sistema aumentado e ação integral
 
-Para permitir o rastreamento das referências nas duas saídas, foram acrescentados dois estados integrais. Definindo $`\mathbf{s}`$ como a integral do erro entre referência e saída medida,
+Para permitir o rastreamento das referências nas duas saídas, foram acrescentados dois estados integrais. Para evitar ambiguidade entre desvio e estimativa de Kalman, nesta subseção $`\Delta x`$ representa o **estado real do modelo em desvio**, $`\Delta u`$ a entrada em desvio e $`s`$ a integral do erro. Isso equivale aos símbolos com chapéu usados nas seções anteriores; não significa que o estimador esteja conectado ao controlador.
+
+Com $`y_m=C_r\Delta x+d_y`$ e $`\dot{s}=r-y_m`$, a representação contínua aumentada é
 
 $$
-\dot{\mathbf{s}}=\mathbf{r}-\mathbf{y}_m,
-\qquad
-\mathbf{y}_m=\mathbf{C}_r\hat{\mathbf{x}}+\mathbf{d}_y,
+\frac{d}{dt}\begin{bmatrix}\Delta x\\s\end{bmatrix}
+=\begin{bmatrix}A&0\\-C_r&0\end{bmatrix}
+\begin{bmatrix}\Delta x\\s\end{bmatrix}
++\begin{bmatrix}B\\0\end{bmatrix}\Delta u
++\begin{bmatrix}0\\I\end{bmatrix}(r-d_y).
 $$
 
-a representação contínua aumentada é dada por
-
-$$
-\frac{d}{dt}
-\begin{bmatrix}\hat{\mathbf{x}}\\\mathbf{s}\end{bmatrix}=
-\underbrace{\begin{bmatrix}
-\mathbf{A}&\mathbf{0}\\-\mathbf{C}_r&\mathbf{0}
-\end{bmatrix}}_{\mathbf{A}_i}
-\begin{bmatrix}\hat{\mathbf{x}}\\\mathbf{s}\end{bmatrix}
-+\underbrace{\begin{bmatrix}\mathbf{B}\\\mathbf{0}\end{bmatrix}}_{\mathbf{B}_i}
-\hat{\mathbf{u}}
-+\underbrace{\begin{bmatrix}\mathbf{0}\\\mathbf{I}\end{bmatrix}}_{\mathbf{E}_i}
-\left(\mathbf{r}-\mathbf{d}_y\right).
-$$
+Na equação, a primeira matriz de blocos é a matriz de estados aumentada, a segunda corresponde à entrada de controle e a terceira corresponde à referência menos o viés, conforme o código. O termo $`d_y`$ é o viés aditivo da medição. Os blocos nulos e a identidade têm dimensões compatíveis com oito estados, cinco entradas e duas saídas.
 
 O sistema aumentado foi discretizado por ZOH, com o mesmo período da etapa 5, e o ganho foi recalculado por alocação de polos. A lei de controle resultante pode ser escrita na forma
 
 $$
-\hat{\mathbf{u}}[k]=-
+\Delta u[k]=-
 \mathbf{K}_{\mathrm{aug}}
-\begin{bmatrix}\hat{\mathbf{x}}[k]\\\mathbf{s}[k]\end{bmatrix}
-=-\mathbf{K}_{p}\hat{\mathbf{x}}[k]+\mathbf{K}_{i}\mathbf{s}[k].
+\begin{bmatrix}\Delta x[k]\\\mathbf{s}[k]\end{bmatrix}
+=-\mathbf{K}_{p}\Delta x[k]+\mathbf{K}_{i}\mathbf{s}[k].
 $$
 
 As taxas escolhidas para os dez polos aumentados foram **12, 10, 2, 0,9, 0,75, 0,6, 0,45, 0,3, 0,16 e 0,12 s⁻¹**. O maior módulo dos polos discretos calculados foi aproximadamente **0,988072**. A atualização do integrador utiliza a mesma discretização do sistema aumentado empregada no projeto. Essa formulação equivale a integrar continuamente a saída modelada ao longo de cada intervalo, com referência e viés constantes no intervalo. É uma hipótese idealizada: ela não é, em geral, idêntica a implementar um integrador digital que acumula apenas o erro medido nas amostras. Uma implementação puramente digital exigiria nova formulação e validação.
@@ -780,11 +714,11 @@ O estudo permitiu caracterizar a dinâmica de um campo de produção de petróle
 
 A linearização em torno do ponto estacionário apresentou representatividade satisfatória na vizinhança da condição de operação, com diferenças mais perceptíveis para perturbações de maior amplitude. A análise dos autovalores e das trajetórias no espaço de estados indicou **estabilidade assintótica local**. As formas canônicas controlável, observável e de Jordan apresentaram diferentes organizações dos estados internos, mantendo a relação entrada–saída da realização selecionada. A comparação entre Euler e ZOH mostrou, ainda, a influência do método e do período de amostragem na representação discreta.
 
-Na análise complementar do modelo discreto, o conjunto das cinco entradas apresentou posto numérico completo na matriz de controlabilidade. Uma sequência calculada por pseudoinversa conduziu os estados ao alvo escolhido no horizonte considerado. Para o conjunto hipotético de quatro medições, a matriz de observabilidade também apresentou posto completo. Esses resultados dizem respeito ao modelo e ao ponto de operação estudados e dependem da precisão numérica e das escalas adotadas.
+Na análise complementar do modelo discreto, o conjunto das cinco entradas apresentou posto numérico completo na matriz de controlabilidade. Uma sequência calculada por pseudoinversa conduziu os estados ao alvo escolhido no horizonte considerado. Para o conjunto hipotético de quatro medições da Seção 8, a matriz de observabilidade também apresentou posto completo; a Seção 9 utiliza outro conjunto, composto apenas por pressões. Esses resultados dizem respeito ao modelo e ao ponto de operação estudados e dependem da precisão numérica e das escalas adotadas.
 
-O filtro de Kalman permitiu comparar estimativas com os estados conhecidos da simulação em presença de ruído e descasamento de modelo. No projeto por alocação de polos, as malhas do regulador e do controlador com ação integral apresentaram polos discretos de módulo inferior à unidade. O ensaio integral mostrou rastreamento das saídas medidas no cenário avaliado, com a ressalva de que a rejeição de um viés de medição não é equivalente à eliminação do erro da saída física.
+O filtro de Kalman estima três vazões sem medi-las diretamente, a partir de cinco pressões hipotéticas. A comparação preliminar em Python mostra sensibilidade ao descasamento dos ganhos e não substitui a execução MATLAB nem a validação em campo. No projeto por alocação de polos, as malhas do regulador e do controlador com ação integral apresentaram polos discretos de módulo inferior à unidade. O ensaio integral mostrou rastreamento das saídas medidas no cenário avaliado, com a ressalva de que a rejeição de um viés de medição não é equivalente à eliminação do erro da saída física.
 
-**Limites do estudo:** a estabilidade é local; a estimação e o controle foram avaliados em simulação linear, com sensores, ruídos e parâmetros de projeto hipotéticos; não foram incluídas restrições de atuadores nem validação experimental. Os resultados numéricos identificados como MATLAB foram transcritos da saída de terminal fornecida e conferidos, quando disponíveis, com os arquivos de resultados; as Figuras 8, 8a e 9 a 13 foram substituídas pelos gráficos MATLAB fornecidos. O aviso de abertura fora da faixa física limita a interpretação do controlador.
+**Limites do estudo:** a estabilidade é local; a estimação e o controle foram avaliados em simulação linear, com sensores, ruídos e parâmetros de projeto hipotéticos; não foram incluídas restrições de atuadores nem validação experimental. Os resultados numéricos identificados como MATLAB foram transcritos da saída de terminal fornecida e conferidos, quando disponíveis, com os arquivos de resultados; as figuras das etapas anteriores foram fornecidas em MATLAB, exceto a Figura 11, identificada como prévia independente em Python até a execução da etapa 7. O aviso de abertura fora da faixa física limita a interpretação do controlador.
 
 ## 12. Arquivos, compilação e referência
 
@@ -819,7 +753,7 @@ Analises2_OilField/
         ├── discretizacao_transitorio_rapido.png
         ├── controlabilidade_estados.png
         ├── controlabilidade_entradas.png
-        ├── filtro_kalman_estados.png
+        ├── kalman_vazoes.png
         ├── projeto_controlador_saidas.png
         └── projeto_controlador_entradas.png
 ```
@@ -844,7 +778,7 @@ etapa_8_projetodocontrolador
 
 Para recalcular a matriz linear e a discretização no seu ambiente, execute antes `etapa_2_linearizacao` e `etapa_5_discretizacao`. O arquivo `discretizacao.mat` incluído é o resultado MATLAB fornecido para esta execução; a etapa 5 o substitui ao ser executada novamente. Se a matriz linear for alterada, execute novamente a etapa 5 antes das etapas 6 a 8. Os scripts salvam as simulações em `outputs/` e as figuras em `figures/`. Nas etapas 5 a 8, quando a exportação é bem-sucedida e a pasta de destino existe, os PNGs usados no README também são copiados para `Latex/figuras/`.
 
-As Figuras 8, 8a e 9 a 13 deste pacote são os gráficos MATLAB fornecidos, copiados para os caminhos usados neste README. A execução dos scripts pode substituí-las pelos PNGs locais. Os valores deste README não são atualizados automaticamente: confira-os sempre que executar novamente, em particular para o filtro estocástico e para a alocação de polos.
+As Figuras 8, 8a, 9, 10, 12 e 13 são os gráficos MATLAB fornecidos. A Figura 11 é inicialmente uma prévia independente em Python; a etapa 7 a substitui pela figura MATLAB ao ser executada. Os valores deste README não são atualizados automaticamente: confira-os sempre que executar novamente, em particular para o filtro estocástico e para a alocação de polos.
 
 Os arquivos de resultados fornecidos permitiram conferir numericamente os valores de discretização, estimação e controle. O mapa de fase fornecido foi gerado antes da correção dos avisos de formatação dos rótulos. Para atualizar a Figura 6 no README, execute `etapa_3_estabilidade` e copie manualmente o PNG gerado de `figures/estabilidade/mapa_de_fase.png` para `../Latex/figuras/estabilidade.png`; a etapa 3 não faz essa cópia automaticamente. O PDF e a fonte LaTeX existentes foram preservados e não estão sincronizados com as seções e os resultados recentes deste README.
 
