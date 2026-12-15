@@ -119,7 +119,7 @@ Os valores estacionários reportados são:
 | $`\mathbf{z}_{ss}`$ | $`p_{\mathrm{intake},1}/\mathrm{bar}`$ | 189,8151 | $`\Delta p_{\mathrm{BCS},1}/\mathrm{bar}`$ | 76,7618 |
 | | $`p_{\mathrm{intake},2}/\mathrm{bar}`$ | 168,6196 | $`\Delta p_{\mathrm{BCS},2}/\mathrm{bar}`$ | 82,5215 |
 
-O maior resíduo estacionário informado na execução MATLAB foi **5,427964958890 × 10⁻¹²**. O valor indica que as equações de equilíbrio foram atendidas numericamente para o ponto calculado; não constitui, por si só, uma validação física do modelo.
+O maior resíduo estacionário informado na execução MATLAB foi **5,427964958890 × 10⁻¹²**. O valor indica que as equações de equilíbrio foram atendidas numericamente para o ponto calculado.
 
 ### 3.2. Perturbações individuais nas entradas
 
