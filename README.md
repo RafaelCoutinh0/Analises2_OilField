@@ -1,4 +1,4 @@
-# Análise dinâmica e representação em espaço de estados de um campo de produção de petróleo operado por BCS
+# Análise dinâmica de um campo de produção de petróleo operado por BCS
 
 **Rafael Costa Coutinho e Guilherme Rocha**  
 **Universidade Federal da Bahia (UFBA)** — Engenharia de Controle e Automação Industrial
