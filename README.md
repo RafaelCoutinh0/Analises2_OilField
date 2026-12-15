@@ -548,68 +548,68 @@ Para esse conjunto hipotético de quatro medições, a verificação da matriz f
 
 ## 9. Estimação de vazões por filtro de Kalman
 
-A vazão de transporte e as vazões médias dos poços são estimadas sem medições diretas de vazão. Trata-se de um **cenário hipotético**: a disponibilidade, a localização, a precisão e a taxa de aquisição de cada sensor devem ser confirmadas na instalação. Medidores de vazão existem em aplicações offshore; sua disponibilidade depende da arquitetura e dos custos de cada campo. O modelo é linearizado no ponto de operação e as entradas são consideradas conhecidas. Não foi realizada validação com dados reais.
+O ensaio retoma a estrutura simples anterior: uma simulação, uma realização de ruído e um degrau de entrada. As vazões de transporte e dos dois poços são estimadas sem medições diretas de vazão. O filtro mantém os oito estados internamente, pois as equações são acopladas; apenas as três vazões são apresentadas como resultado. Os valores simulados servem somente para comparação e não são fornecidos ao filtro.
 
-### 9.1. Instrumentação e observabilidade
+### 9.1. Medições e observabilidade
 
-Supõem-se medições de cinco pressões: $`P_{man}`$, $`P_{fbhp,1}`$, $`P_{choke,1}`$, $`P_{fbhp,2}`$ e $`P_{choke,2}`$. As três vazões $`q_{tr}`$, $`q_{mean,1}`$ e $`q_{mean,2}`$ não entram no vetor de medição. Essas grandezas existem no simulador como referência para calcular erros; **não são disponibilizadas ao filtro**. Pressões de fundo e de choke podem não estar disponíveis na instalação real. A configuração deve ser reavaliada para os sensores efetivos.
+São medidas hipoteticamente as cinco pressões de estado: $`p_{man}`$, $`p_{FBHP,1}`$, $`p_{choke,1}`$, $`p_{FBHP,2}`$ e $`p_{choke,2}`$. As vazões $`q_{tr}`$, $`q_{mean,1}`$ e $`q_{mean,2}`$ não entram no vetor de medição; tampouco são usadas as pressões algébricas. A disponibilidade dessas pressões deve ser confirmada na instalação.
 
-A Seção 8.3 utiliza outro conjunto hipotético de sensores, para uma análise separada; os resultados de posto daquela seção não são transferidos a este ensaio. Para as cinco pressões, o cálculo independente com as matrizes salvas e $`T_s=0{,}1`$ s forneceu posto numérico 8/8 e menor valor singular aproximadamente 0,001790 (matriz sem normalização; condicionamento ≈ 1611). O posto completo não assegura estimativas precisas: escalas, ruído e condicionamento importam. O período ilustrativo não resolve o modo mais rápido, conforme a Seção 7.
+A matriz discreta de observabilidade desse conjunto apresenta posto numérico **8/8**, com menor valor singular aproximadamente **0,001790** para as matrizes salvas e $`T_s=0{,}1`$ s. O posto completo não garante precisão: escalas, condicionamento, ruído e erros de modelo também importam. A Seção 8.3 usa outra seleção de sensores, em um ensaio separado.
 
 ### 9.2. Modelo e filtro
 
-Em desvios em relação ao ponto de operação, a planta hipotética e a medição são
+A planta linear simulada, em desvios em relação ao ponto estacionário, é dada por
 
 $$
-\Delta x_{k+1}=A_d\Delta x_k+B_{planta}\Delta u_k+w_k,\qquad y_k=C_m\Delta x_k+v_k.
+\Delta x_{k+1}=A_d\Delta x_k+B_d\Delta u_k+w_k,\qquad y_k=C_m\Delta x_k+v_k.
 $$
 
-A matriz $`C_m`$ seleciona somente os cinco estados de pressão; neste modelo, $`D_m=0`$. O filtro usa sempre $`B_d`$ nominal. As covariâncias hipotéticas do processo e da medição são $`Q`$ e $`R=0{,}005^2 I_5`$, respectivamente, com desvios de pressão em bar. A matriz $`Q`$ é obtida por discretização da intensidade contínua hipotética, com $`Q_c=\mathrm{diag}(\sigma_{ref}^2)/0{,}5`$ e vetor $`\sigma_{ref}=[0{,}001,\ 0{,}002,\ 0{,}001,\ 0{,}001,\ 0{,}002,\ 0{,}001,\ 0{,}001,\ 0{,}002]^T`$, nas unidades de cada estado. Em relação ao ensaio anterior, os desvios-padrão de processo e medição foram divididos por 10; as covariâncias, por 100. O ruído é hipotético, não identificado em dados de campo.
+$`C_m`$ seleciona as cinco pressões de estado. Neste modelo, a alimentação direta é nula. Os ruídos de processo e medição são gaussianos independentes, com covariâncias $`Q_d`$ e $`R`$. Para ruído hipotético pequeno, adotou-se $`R=0{,}005^2 I_5`$ em bar². A covariância de processo é obtida por
 
 $$
-\hat{x}_{k|k-1}=A_d\hat{x}_{k-1|k-1}+B_d\Delta u_{k-1},\qquad P^-_k=A_dP_{k-1}A_d^T+Q_f,
+Q_d=\int_0^{T_s} e^{A\tau}Q_c e^{A^T\tau}d\tau,\qquad Q_c=\frac{\mathrm{diag}(\sigma_{ref}^2)}{0{,}5},
+$$
+
+com $`\sigma_{ref}=[0{,}001,0{,}002,0{,}001,0{,}001,0{,}002,0{,}001,0{,}001,0{,}002]^T`$, nas unidades dos respectivos estados. O denominador de 0,5 s é uma referência para a intensidade hipotética, **não o período de amostragem**. A integral é calculada por subintervalos. Essas covariâncias não foram identificadas em dados reais.
+
+Como no ensaio anterior, o modelo utilizado pelo filtro difere ligeiramente do modelo da planta, por hipótese didática:
+
+$$
+A_o=e^{\beta T_s}A_d,\qquad \beta=\frac{\ln(1{,}01)}{0{,}5}.
+$$
+
+Em cada amostra, o filtro prevê e corrige o estado:
+
+$$
+\hat{x}_{k|k-1}=A_o\hat{x}_{k-1|k-1}+B_d\Delta u_{k-1},\qquad P^-_k=A_oP_{k-1}A_o^T+Q_d,
 $$
 
 $$
-K_k=P^-_k C_m^T(C_mP^-_kC_m^T+R)^{-1},\qquad
-\hat{x}_{k|k}=\hat{x}_{k|k-1}+K_k(y_k-C_m\hat{x}_{k|k-1}).
+K_k=P^-_k C_m^T(C_mP^-_kC_m^T+R)^{-1},\qquad \hat{x}_{k|k}=\hat{x}_{k|k-1}+K_k(y_k-C_m\hat{x}_{k|k-1}).
 $$
 
-A covariância é atualizada pela forma de Joseph. Foram comparados $`Q_f=0{,}1Q`$, $`Q_f=Q`$ e $`Q_f=10Q`$, mantendo a planta, as medições e $`R`$ idênticas dentro de cada realização. Uma previsão sem correção por medições serve de referência, mas utiliza o mesmo estado inicial e modelo nominal do filtro. O caso $`Q_f=Q`$ é coerente com a covariância usada para gerar o ruído no cenário nominal; não implica ajuste ótimo para a instalação.
+A covariância é atualizada pela forma de Joseph. O descasamento acima não é um erro de ganho de 10% nem um valor medido em campo. O estimador não foi conectado ao controlador da Seção 10.
 
-### 9.3. Experimento e métricas
+### 9.3. Ensaio e resultados
 
-São avaliados dois cenários: (i) planta e filtro nominais; e (ii) planta com **+10% nas colunas de ganho de entrada das duas BCS**, mantendo o filtro nominal. O segundo é um teste de sensibilidade hipotético, não um desvio medido em campo. A frequência da BCS 1 recebe degrau de +2 Hz aos 30 s; a da BCS 2, −1 Hz aos 80 s; e a da bomba booster, +1 Hz aos 120 s. Não são aplicadas saturações. Os estados iniciais em desvio são 0,2 para a planta e −0,2 para as estimativas, nas respectivas unidades. Adotam-se 20 realizações pareadas, com sementes de 1001 a 1020. Para cada semente, cenários e filtros compartilham entradas e as mesmas sequências de ruído; o cenário descasado usa a mesma matriz de transição e de covariância de ruído do nominal, alterando apenas as duas colunas de entrada.
-
-O erro é $`e_{i,r,k}=x_{i,r,k}-\hat{x}_{i,r,k}`$. O RMSE agregado por vazão, entre 50 e 500 s, é calculado a partir de todas as amostras e realizações, sem misturar variáveis ou unidades:
+O período de amostragem é **0,1 s**, com duração de **500 s**. Os estados da planta começam com desvio 0,2 e os do filtro com −0,2, nas unidades de cada grandeza. Aos **30 s**, aplica-se um degrau de **+2 Hz** na frequência da BCS 1. A semente no MATLAB é 42. A raiz do erro quadrático médio (RMSE) é calculada por vazão entre **50 e 500 s**:
 
 $$
-RMSE_i=\sqrt{\frac{1}{N_r N_t}\sum_{r=1}^{N_r}\sum_{k\in J} e_{i,r,k}^2}.
+\mathrm{RMSE}_i=\sqrt{\frac{1}{M}\sum_{k\in J}(\Delta x_{i,k}-\hat{x}_{i,k|k})^2}.
 $$
 
-O código também registra, para cada vazão, o maior erro absoluto entre as realizações na mesma janela. O erro é conhecido somente porque se trata de simulação; em operação seriam necessários dados independentes para avaliá-lo.
+<p align="center"><img src="Latex/figuras/kalman_vazoes.png" alt="Vazões simuladas e estimadas pelo filtro" width="840"></p>
+<p align="center"><sub><strong>Figura 11.</strong> Desvios das vazões simuladas e estimadas. A figura inicialmente incluída é uma prévia independente em Python; ao executar a etapa 7, ela é substituída pelo gráfico MATLAB.</sub></p>
 
-### 9.4. Resultados preliminares e interpretação
+Os resultados anteriores com 20 realizações, vários valores de Q e ganho das BCS acrescido de 10% não correspondem a este ensaio. A tabela apresenta apenas uma **conferência independente em Python**, não uma execução MATLAB. A sequência aleatória é diferente; os resultados MATLAB não devem ser presumidos iguais.
 
-A tabela apresenta uma **conferência independente em Python**, com 20 realizações e os parâmetros de ruído reduzidos. A janela de avaliação vai de 50 a 500 s. Os valores são RMSE em m³/h. Como o gerador de números aleatórios e a ordem das amostras diferem dos do MATLAB, os valores podem ser diferentes e **não representam uma execução MATLAB**.
+| Vazão | RMSE da prévia Python, 50–500 s (m³/h) |
+| --- | ---: |
+| Transporte | 0,017972 |
+| Poço 1 | 0,045317 |
+| Poço 2 | 0,005884 |
 
-| Cenário | Estimador | RMSE q_tr | RMSE q_mean_1 | RMSE q_mean_2 |
-| --- | --- | ---: | ---: | ---: |
-| Nominal | Sem correção | 0.03829 | 0.00658 | 0.00802 |
-| Nominal | Q × 0,1 | 0.00190 | 0.00082 | 0.00086 |
-| Nominal | Q × 1 | 0.00161 | 0.00065 | 0.00071 |
-| Nominal | Q × 10 | 0.00174 | 0.00091 | 0.00100 |
-| Ganho das BCS +10% | Sem correção | 0.08726 | 0.16509 | 0.11164 |
-| Ganho das BCS +10% | Q × 0,1 | 0.02539 | 0.24586 | 0.11440 |
-| Ganho das BCS +10% | Q × 1 | 0.00794 | 0.31640 | 0.15882 |
-| Ganho das BCS +10% | Q × 10 | 0.00212 | 0.35994 | 0.18387 |
-
-Os resultados dependem das covariâncias hipotéticas e do erro de ganho adotado; ruídos menores não eliminam necessariamente erro sistemático devido ao descasamento do modelo. Posto completo de observabilidade não garante precisão nem viabilidade de sensores em campo.
-
-<p align="center"><img src="Latex/figuras/kalman_vazoes.png" alt="Vazões estimadas e erros" width="840"></p>
-<p align="center"><sub><strong>Figura 11.</strong> Vazões e erros para 500 s na primeira realização, com Q nominal. No ZIP inicial, a imagem é uma prévia independente em Python; após a execução da etapa 7, ela corresponde ao resultado MATLAB.</sub></p>
-
-Ao executar `etapa_7_FiltroKalman`, o MATLAB salva a figura da primeira realização em `figures/filtro_kalman/kalman_vazoes.png` e a copia para `Latex/figuras/kalman_vazoes.png`. As métricas agregadas são gravadas em `outputs/kalman_metricas.csv` e os dados em `outputs/filtro_kalman.mat`. Os valores da tabela não são atualizados automaticamente; devem ser conferidos com o CSV. O estimador não foi conectado ao controlador da Seção 10.
+Ao executar `etapa_7_FiltroKalman`, o MATLAB imprime os RMSE das três vazões, grava os estados e parâmetros em `outputs/filtro_kalman.mat` e atualiza a Figura 11. Uma única simulação não constitui validação estatística ou de campo. O período adotado também não resolve o modo mais rápido nas medições, como discutido na Seção 7.
 
 ---
 
@@ -716,7 +716,7 @@ A linearização em torno do ponto estacionário apresentou representatividade s
 
 Na análise complementar do modelo discreto, o conjunto das cinco entradas apresentou posto numérico completo na matriz de controlabilidade. Uma sequência calculada por pseudoinversa conduziu os estados ao alvo escolhido no horizonte considerado. Para o conjunto hipotético de quatro medições da Seção 8, a matriz de observabilidade também apresentou posto completo; a Seção 9 utiliza outro conjunto, composto apenas por pressões. Esses resultados dizem respeito ao modelo e ao ponto de operação estudados e dependem da precisão numérica e das escalas adotadas.
 
-O filtro de Kalman estima três vazões sem medi-las diretamente, a partir de cinco pressões hipotéticas. A comparação preliminar em Python mostra sensibilidade ao descasamento dos ganhos e não substitui a execução MATLAB nem a validação em campo. No projeto por alocação de polos, as malhas do regulador e do controlador com ação integral apresentaram polos discretos de módulo inferior à unidade. O ensaio integral mostrou rastreamento das saídas medidas no cenário avaliado, com a ressalva de que a rejeição de um viés de medição não é equivalente à eliminação do erro da saída física.
+O filtro de Kalman estima três vazões sem medi-las diretamente, a partir de cinco pressões hipotéticas. O ensaio considera uma diferença hipotética entre a dinâmica da planta e a do filtro; uma única simulação não substitui a execução MATLAB nem a validação em campo. No projeto por alocação de polos, as malhas do regulador e do controlador com ação integral apresentaram polos discretos de módulo inferior à unidade. O ensaio integral mostrou rastreamento das saídas medidas no cenário avaliado, com a ressalva de que a rejeição de um viés de medição não é equivalente à eliminação do erro da saída física.
 
 **Limites do estudo:** a estabilidade é local; a estimação e o controle foram avaliados em simulação linear, com sensores, ruídos e parâmetros de projeto hipotéticos; não foram incluídas restrições de atuadores nem validação experimental. Os resultados numéricos identificados como MATLAB foram transcritos da saída de terminal fornecida e conferidos, quando disponíveis, com os arquivos de resultados; as figuras das etapas anteriores foram fornecidas em MATLAB, exceto a Figura 11, identificada como prévia independente em Python até a execução da etapa 7. O aviso de abertura fora da faixa física limita a interpretação do controlador.
 

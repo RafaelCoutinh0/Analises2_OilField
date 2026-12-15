@@ -27,11 +27,11 @@ O antigo nome `atapa_8_projetodocontrolador` continua como wrapper de compatibil
 ## O que muda
 
 - Etapa 6: testes de postos e valores singulares para controlabilidade e observabilidade; sequência finita MIMO por pseudoinversa ponderada.
-- Etapa 7: filtro de Kalman com quatro medições hipotéticas, ruído e cálculo de RMSE para os oito estados.
+- Etapa 7: simulação de 500 s, cinco pressões de estado medidas e três vazões estimadas; imprime RMSE das vazões. O filtro mantém oito estados internamente.
 - Etapa 8: alocação de polos, não LQR, para um regulador e para sistema aumentado com duas integrais. A simulação do integrador utiliza o mesmo modelo aumentado ZOH usado no projeto.
 - O Ts de controle padrão é 0,1 s (exemplo configurável na etapa 5). Euler usa subpassos h independentes, calculados por estabilidade e resolução modal. O ZOH e as etapas 6 a 8 usam Ts. Não é uma recomendação para instalação real.
 - A discretização de Qc do filtro usa subintervalos para evitar erro numérico para períodos maiores. O antigo 0,5 s é apenas referência da hipótese de ruído, não o Ts atual.
-- O discretizacao.mat incluído foi gerado por Python/SciPy para visualização inicial; execute a etapa 5 para substituir pelos resultados MATLAB.
-- As figuras novas entregues são prévias SciPy sobre a matriz anexada, não saídas MATLAB. O MATLAB pode produzir ganhos MIMO e ruídos diferentes, mesmo com os mesmos polos e parâmetros estatísticos.
+- O discretizacao.mat incluído é validado contra o modelo linear carregado; execute novamente a etapa 5 caso necessário.
+- A figura do estimador é uma prévia Python; ao executar a etapa 7, ela é substituída pelo gráfico MATLAB. As demais figuras foram fornecidas pelo usuário. As sequências aleatórias diferem entre Python e MATLAB.
 
 O MATLAB/CasADi não foi executado no ambiente de preparação. A validação independente não substitui a execução local. O relatório PDF e o fonte LaTeX antigos foram preservados; o README da raiz é que contém as novas seções.
