@@ -137,18 +137,7 @@ Como exemplo, as figuras seguintes apresentam a perturbação na frequência da 
 </p>
 <p align="center"><sub><strong>Figura 3.</strong> Respostas dos oito estados diferenciais às perturbações na BCS do primeiro poço. Fonte: elaboração própria.</sub></p>
 
-O aumento da frequência de uma BCS modifica diretamente as condições hidráulicas de seu poço e, por meio do *manifold*, pode afetar também a vazão total e as pressões associadas ao outro poço. As trajetórias mostram, assim, a natureza multivariável e acoplada do processo. Após a retirada da perturbação, as variáveis evoluem em direção às condições de equilíbrio. Os valores finais reportados no terminal foram:
-
-| Entrada perturbada | Pressão final do manifold (bar) | Vazão final de transporte (m³/h) |
-|:--|--:|--:|
-| Frequência da booster | 66,90813 | 175,93888 |
-| Frequência da BCS do poço 1 | 66,93751 | 175,96399 |
-| Abertura da choke do poço 1 | 66,93201 | 175,95928 |
-| Frequência da BCS do poço 2 | 66,93894 | 175,96521 |
-| Abertura da choke do poço 2 | 66,93249 | 175,95969 |
-
-Esses valores são os finais da janela simulada; pequenas diferenças em relação ao equilíbrio não devem ser interpretadas como novos estados estacionários sem análise adicional.
-
+O aumento da frequência de uma BCS modifica diretamente as condições hidráulicas de seu poço e, por meio do *manifold*, pode afetar também a vazão total e as pressões associadas ao outro poço. As trajetórias mostram, assim, a natureza multivariável e acoplada do processo. Após a retirada da perturbação, as variáveis evoluem em direção às condições de equilíbrio.
 ### 3.3. Comportamento das variáveis algébricas
 
 As pressões de entrada das BCS e os incrementos de pressão correspondentes não constituem estados diferenciais adicionais. Essas grandezas são determinadas pelas restrições algébricas do modelo e acompanham as mudanças nas condições de operação.
