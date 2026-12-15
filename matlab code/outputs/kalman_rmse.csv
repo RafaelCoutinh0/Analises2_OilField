@@ -1,0 +1,9 @@
+Estado,Categoria,Unidade,RMSE_estimacao,RMSE_medicao
+P_man,pressao_medida,bar,0.0187852127906311,0.00503009808882642
+q_tr,vazao_nao_medida,m^3/h,0.0181648219717639,NaN
+P_fbhp_1,pressao_medida,bar,0.0501626688862432,0.00504718766030728
+P_choke_1,pressao_medida,bar,0.0760640543959991,0.00499056498129675
+q_mean_1,vazao_nao_medida,m^3/h,0.0453012552800211,NaN
+P_fbhp_2,pressao_medida,bar,0.00512846584363883,0.00499880445295782
+P_choke_2,pressao_medida,bar,0.0198077277312337,0.00501740954531835
+q_mean_2,vazao_nao_medida,m^3/h,0.00589189258698842,NaN

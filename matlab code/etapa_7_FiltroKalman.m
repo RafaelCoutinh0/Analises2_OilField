@@ -1,6 +1,6 @@
 %% 7. FILTRO DE KALMAN - ESTIMACAO DAS VAZOES
 % Um unico ensaio. Apenas pressoes de estado sao medidas.
-% O filtro mantem os oito estados internos; exibe apenas as tres vazoes.
+% O filtro mantem oito estados; exibe pressoes medidas e vazoes estimadas.
 clearvars; close all;
 raiz = configurar_projeto(); arquivo = fullfile(raiz,'outputs','modelo_linear.mat');
 if ~isfile(arquivo), error('Execute antes etapa_2_linearizacao.m.'); end
@@ -55,15 +55,38 @@ for k = 1:nsim-1
     P = I_KC*Pp*I_KC.' + K*R*K.'; P = (P+P.')/2;
     Yo(:,k+1) = Co*Xo(:,k+1) + Do*U(:,k);
 end
-% Janela explicita: nao e erro de observacao de campo.
-janela = t>=50 & t<=T_final; rmse = sqrt(mean((Xp(:,janela)-Xo(:,janela)).^2,2));
-fprintf('RMSE entre 50 e %.1f s:\n',t(end));
-for i=idx_q, fprintf('  %s = %.6g %s\n',n.x{i},rmse(i),n.x_units{i}); end
+% Erros em relacao ao estado simulado (inacessivel em campo).
+% Pressao medida e estimada sao conceitos distintos; vazao nao e medida.
+janela = t>=50 & t<=T_final;
+erro_estimacao = Xp - Xo;
+erro_medicao = Xp(idx_med,:) - Ym;
+rmse = sqrt(mean(erro_estimacao(:,janela).^2,2));
+rmse_medicao = sqrt(mean(erro_medicao(:,janela).^2,2));
+fprintf('RMSE entre 50 e %.1f s (simulacao):\n',t(end));
+fprintf('  Estado          RMSE estimacao   RMSE medicao     Unidade\n');
+variavel = cell(nx,1); unidade = cell(nx,1); categoria = cell(nx,1);
+rmse_med_por_estado = NaN(nx,1);
+for i=1:nx
+    variavel{i} = n.x{i}; unidade{i} = n.x_units{i};
+    j = find(idx_med==i,1);
+    if isempty(j)
+        categoria{i} = 'vazao_nao_medida';
+        fprintf('  %-15s %14.6g %16s  %s\n',n.x{i},rmse(i),'nao medida',n.x_units{i});
+    else
+        categoria{i} = 'pressao_medida';
+        rmse_med_por_estado(i) = rmse_medicao(j);
+        fprintf('  %-15s %14.6g %16.6g  %s\n',n.x{i},rmse(i),rmse_medicao(j),n.x_units{i});
+    end
+end
+metricas = table(variavel,categoria,unidade,rmse,rmse_med_por_estado, ...
+    'VariableNames',{'Estado','Categoria','Unidade','RMSE_estimacao','RMSE_medicao'});
+writetable(metricas,fullfile(raiz,'outputs','kalman_rmse.csv'));
 save(fullfile(raiz,'outputs','filtro_kalman.mat'),'Ts','t','idx_med','idx_q','Cm','Dm', ...
     'Ad','Bd','Ao','Bo','Co','Do','Obsv','sv_obs','posto_obs','Q','R', ...
     'T_ref_ruido','sigma_ref','Q_ref','Qc','Lw','beta_modelo','sigma_v', ...
     'N_ruido','dt_ruido', ...
-    'T_final','Xp','Xo','Ym','Yo','U','K','P','rmse');
+    'T_final','Xp','Xo','Ym','Yo','U','K','P','rmse', ...
+    'erro_estimacao','erro_medicao','rmse_medicao','janela');
 pasta = fullfile(raiz,'figures','filtro_kalman'); if ~isfolder(pasta), mkdir(pasta); end
 passo = max(1,ceil(nsim/2500)); evento = find(t>=30,1);
 sel = unique([1:passo:nsim, nsim, max(1,evento-1), evento]); % somente desenho
@@ -82,3 +105,43 @@ if isfolder(pasta_latex) && ok_figura
     copyfile(fullfile(pasta,'kalman_vazoes.png'),fullfile(pasta_latex,'kalman_vazoes.png'));
 end
 fprintf('Figura salva em figures/filtro_kalman/kalman_vazoes.png\n');
+
+% Os graficos adicionais usam as mesmas trajetorias e a mesma realizacao.
+% Amostras omitidas apenas no desenho: as metricas usam todas as amostras.
+fig2 = figure('Color','w','Position',[30 40 1700 1000]);
+for i=1:nx
+    subplot(4,2,i);
+    hreal = plot(t(sel),Xp(i,sel),'k-','LineWidth',1.1); hold on;
+    hest = plot(t(sel),Xo(i,sel),'b--','LineWidth',1.1);
+    j = find(idx_med==i,1);
+    if ~isempty(j)
+        hmed = plot(t(sel),Ym(j,sel),'.','Color',[0.7 0.7 0.7],'MarkerSize',3);
+        legend([hreal hest hmed],{'Estado simulado','Estimativa interna','Medicao'},'Location','best');
+    else
+        legend([hreal hest],{'Estado simulado','Estimativa de vazao'},'Location','best');
+    end
+    title(sprintf('%s | RMSE estimacao: %.4g %s',n.x{i},rmse(i),n.x_units{i}), 'Interpreter','none');
+    xlabel('Tempo / s'); ylabel(sprintf('Desvio / %s',n.x_units{i})); grid on;
+end
+ok_fig2 = salvar_figura(fig2,fullfile(pasta,'kalman_estados_medidos.png'));
+fig3 = figure('Color','w','Position',[50 50 1700 1000]);
+for i=1:nx
+    subplot(4,2,i);
+    hest = plot(t(sel),erro_estimacao(i,sel),'b-','LineWidth',1.0); hold on;
+    j = find(idx_med==i,1);
+    if ~isempty(j)
+        hmed = plot(t(sel),erro_medicao(j,sel),'.','Color',[0.7 0.7 0.7],'MarkerSize',3);
+        legend([hest hmed],{'Simulado - estimado','Simulado - medido'},'Location','best');
+    else
+        legend(hest,{'Simulado - estimado'},'Location','best');
+    end
+    title(sprintf('%s | RMSE estimacao: %.4g %s',n.x{i},rmse(i),n.x_units{i}), 'Interpreter','none');
+    xlabel('Tempo / s'); ylabel(sprintf('Erro / %s',n.x_units{i})); grid on;
+end
+ok_fig3 = salvar_figura(fig3,fullfile(pasta,'kalman_erros.png'));
+if isfolder(pasta_latex)
+    if ok_fig2, copyfile(fullfile(pasta,'kalman_estados_medidos.png'),fullfile(pasta_latex,'kalman_estados_medidos.png')); end
+    if ok_fig3, copyfile(fullfile(pasta,'kalman_erros.png'),fullfile(pasta_latex,'kalman_erros.png')); end
+end
+fprintf('Graficos dos estados e erros em figures/filtro_kalman/.\n');
+fprintf('Metricas em outputs/kalman_rmse.csv.\n');
